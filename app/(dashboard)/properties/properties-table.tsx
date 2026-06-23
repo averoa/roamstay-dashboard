@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { CalendarOff, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import type { Owner, Property } from "@/lib/types";
+import type { BlockedDate, Owner, Property } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { deletePropertyAction } from "./actions";
 import { PropertyDialog } from "./property-dialog";
+import { BlockedDatesDialog } from "./blocked-dates-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -25,21 +26,25 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
 export function PropertiesTable({
   properties,
   owners,
+  blockedDatesByProperty,
 }: {
   properties: Property[];
   owners: Owner[];
+  blockedDatesByProperty: Record<string, BlockedDate[]>;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Property | null>(null);
   const [deleting, setDeleting] = useState<Property | null>(null);
+  const [blockedDatesProperty, setBlockedDatesProperty] = useState<Property | null>(null);
 
   const ownerName = useMemo(() => {
     const map = new Map(owners.map((o) => [o.id, o.name]));
@@ -64,6 +69,10 @@ export function PropertiesTable({
   function openEdit(p: Property) {
     setEditing(p);
     setDialogOpen(true);
+  }
+
+  function openBlockedDates(p: Property) {
+    setBlockedDatesProperty(p);
   }
 
   async function confirmDelete() {
@@ -156,6 +165,11 @@ export function PropertiesTable({
                         <Pencil />
                         Edit
                       </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openBlockedDates(p)}>
+                        <CalendarOff />
+                        Blocked dates
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onClick={() => setDeleting(p)}
                         className="text-destructive focus:text-destructive"
@@ -182,10 +196,19 @@ export function PropertiesTable({
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(o) => !o && setDeleting(null)}
-        title="Delete property"
+        title=”Delete property”
         description={`This will permanently remove “${deleting?.name}” from your portfolio.`}
         onConfirm={confirmDelete}
       />
+
+      {blockedDatesProperty && (
+        <BlockedDatesDialog
+          open={Boolean(blockedDatesProperty)}
+          onOpenChange={(o) => !o && setBlockedDatesProperty(null)}
+          property={blockedDatesProperty}
+          blockedDates={blockedDatesByProperty[blockedDatesProperty.id] ?? []}
+        />
+      )}
     </div>
   );
 }
