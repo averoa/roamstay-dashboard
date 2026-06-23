@@ -69,7 +69,7 @@ export default function DashboardPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
           <p className="text-sm text-muted-foreground">
-            Portfolio performance at a glance
+            Welcome back — portfolio performance at a glance
           </p>
         </div>
         <Button asChild>
