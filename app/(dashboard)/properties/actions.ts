@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  addBlockedDate,
   createProperty,
   deleteProperty,
+  removeBlockedDate,
   updateProperty,
 } from "@/lib/data";
 import type { PropertyStatus, PropertyType } from "@/lib/types";
@@ -50,5 +52,34 @@ export async function deletePropertyAction(id: string) {
   deleteProperty(id);
   revalidatePath("/properties");
   revalidatePath("/");
+  return { success: true };
+}
+
+export async function addBlockedDateAction(
+  propertyId: string,
+  formData: FormData
+) {
+  const startDate = String(formData.get("startDate") ?? "").trim();
+  const endDate = String(formData.get("endDate") ?? "").trim();
+  const reason = String(formData.get("reason") ?? "").trim();
+
+  if (!startDate || !endDate) {
+    return { error: "Start date and end date are required." };
+  }
+  if (!reason) {
+    return { error: "Reason is required." };
+  }
+  if (endDate < startDate) {
+    return { error: "End date must be on or after the start date." };
+  }
+
+  addBlockedDate({ propertyId, startDate, endDate, reason });
+  revalidatePath("/properties");
+  return { success: true };
+}
+
+export async function removeBlockedDateAction(blockedDateId: string) {
+  removeBlockedDate(blockedDateId);
+  revalidatePath("/properties");
   return { success: true };
 }

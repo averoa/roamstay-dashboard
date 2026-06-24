@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { CalendarOff, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import type { Owner, Property } from "@/lib/types";
+import type { BlockedDate, Owner, Property } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { deletePropertyAction } from "./actions";
+import { BlockedDatesDialog } from "./blocked-dates-dialog";
 import { PropertyDialog } from "./property-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { StatusBadge } from "@/components/status-badge";
@@ -31,15 +32,18 @@ import {
 export function PropertiesTable({
   properties,
   owners,
+  blockedDatesByProperty,
 }: {
   properties: Property[];
   owners: Owner[];
+  blockedDatesByProperty: Record<string, BlockedDate[]>;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Property | null>(null);
   const [deleting, setDeleting] = useState<Property | null>(null);
+  const [blockedDatesProperty, setBlockedDatesProperty] = useState<Property | null>(null);
 
   const ownerName = useMemo(() => {
     const map = new Map(owners.map((o) => [o.id, o.name]));
@@ -157,6 +161,12 @@ export function PropertiesTable({
                         Edit
                       </DropdownMenuItem>
                       <DropdownMenuItem
+                        onClick={() => setBlockedDatesProperty(p)}
+                      >
+                        <CalendarOff />
+                        Blocked dates
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
                         onClick={() => setDeleting(p)}
                         className="text-destructive focus:text-destructive"
                       >
@@ -178,6 +188,15 @@ export function PropertiesTable({
         owners={owners}
         property={editing}
       />
+
+      {blockedDatesProperty && (
+        <BlockedDatesDialog
+          open={Boolean(blockedDatesProperty)}
+          onOpenChange={(o) => !o && setBlockedDatesProperty(null)}
+          property={blockedDatesProperty}
+          blockedDates={blockedDatesByProperty[blockedDatesProperty.id] ?? []}
+        />
+      )}
 
       <ConfirmDialog
         open={Boolean(deleting)}

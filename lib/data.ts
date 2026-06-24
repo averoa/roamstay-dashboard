@@ -1,14 +1,16 @@
-import type { Owner, Property } from "@/lib/types";
+import type { BlockedDate, Owner, Property } from "@/lib/types";
 
 // In-memory data store. Persists for the lifetime of the server process.
 // Seeded with realistic sample data so the dashboard feels production-like.
 
 declare global {
   // eslint-disable-next-line no-var
-  var __roamstayStore: { owners: Owner[]; properties: Property[] } | undefined;
+  var __roamstayStore:
+    | { owners: Owner[]; properties: Property[]; blockedDates: BlockedDate[] }
+    | undefined;
 }
 
-function seed(): { owners: Owner[]; properties: Property[] } {
+function seed(): { owners: Owner[]; properties: Property[]; blockedDates: BlockedDate[] } {
   const owners: Owner[] = [
     {
       id: "own_1",
@@ -177,7 +179,31 @@ function seed(): { owners: Owner[]; properties: Property[] } {
     },
   ];
 
-  return { owners, properties };
+  const blockedDates: BlockedDate[] = [
+    {
+      id: "bd_1",
+      propertyId: "prop_1",
+      startDate: "2026-07-10",
+      endDate: "2026-07-14",
+      reason: "Owner stay",
+    },
+    {
+      id: "bd_2",
+      propertyId: "prop_1",
+      startDate: "2026-08-01",
+      endDate: "2026-08-05",
+      reason: "Maintenance",
+    },
+    {
+      id: "bd_3",
+      propertyId: "prop_3",
+      startDate: "2026-06-25",
+      endDate: "2026-07-31",
+      reason: "Maintenance",
+    },
+  ];
+
+  return { owners, properties, blockedDates };
 }
 
 const store = globalThis.__roamstayStore ?? seed();
@@ -267,7 +293,29 @@ export function updateProperty(
 export function deleteProperty(propertyId: string): boolean {
   const before = store.properties.length;
   store.properties = store.properties.filter((p) => p.id !== propertyId);
+  // Remove any blocked dates for the deleted property.
+  store.blockedDates = store.blockedDates.filter((b) => b.propertyId !== propertyId);
   return store.properties.length < before;
+}
+
+// ---- Blocked Dates ----
+
+export function listBlockedDates(propertyId: string): BlockedDate[] {
+  return store.blockedDates
+    .filter((b) => b.propertyId === propertyId)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+}
+
+export function addBlockedDate(input: Omit<BlockedDate, "id">): BlockedDate {
+  const blocked: BlockedDate = { ...input, id: id("bd") };
+  store.blockedDates.push(blocked);
+  return blocked;
+}
+
+export function removeBlockedDate(blockedDateId: string): boolean {
+  const before = store.blockedDates.length;
+  store.blockedDates = store.blockedDates.filter((b) => b.id !== blockedDateId);
+  return store.blockedDates.length < before;
 }
 
 // ---- Dashboard stats ----
