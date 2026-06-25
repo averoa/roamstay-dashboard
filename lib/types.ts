@@ -30,3 +30,11 @@ export interface Owner {
   avatarUrl: string;
   joinedAt: string;
 }
+
+export interface BlockedDate {
+  id: string;
+  propertyId: string;
+  startDate: string; // ISO date, inclusive
+  endDate: string;   // ISO date, inclusive
+  reason: string;    // short label, e.g. "Maintenance", "Owner stay"
+}

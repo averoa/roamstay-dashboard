@@ -1,9 +1,14 @@
-import { listOwners, listProperties } from "@/lib/data";
+import { listBlockedDates, listOwners, listProperties } from "@/lib/data";
 import { PropertiesTable } from "./properties-table";
 
 export default function PropertiesPage() {
   const properties = listProperties();
   const owners = listOwners();
+  // Pre-load all blocked dates keyed by propertyId so the table can pass them
+  // to the dialog without a per-property fetch round-trip.
+  const blockedDatesByProperty = Object.fromEntries(
+    properties.map((p) => [p.id, listBlockedDates(p.id)])
+  );
 
   return (
     <div className="space-y-6">
@@ -13,7 +18,11 @@ export default function PropertiesPage() {
           {properties.length} listings across your portfolio
         </p>
       </div>
-      <PropertiesTable properties={properties} owners={owners} />
+      <PropertiesTable
+        properties={properties}
+        owners={owners}
+        blockedDatesByProperty={blockedDatesByProperty}
+      />
     </div>
   );
 }
