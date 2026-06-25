@@ -123,3 +123,34 @@ body {
     outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
   }
 }
+
+/* ── Login page animated gradient background ─────────────────────────────── */
+
+@keyframes login-gradient-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.login-animated-bg {
+  background: linear-gradient(
+    135deg,
+    oklch(0.97 0.015 16.5),
+    oklch(0.95 0.025 30),
+    oklch(0.96 0.01 200),
+    oklch(0.94 0.02 16.5)
+  );
+  background-size: 300% 300%;
+  animation: login-gradient-shift 14s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-animated-bg {
+    animation: none;
+    background-size: 100% 100%;
+  }
+}
