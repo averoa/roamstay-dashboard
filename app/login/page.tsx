@@ -6,6 +6,7 @@ import { Building2, Loader2 } from "lucide-react";
 
 import { login, type LoginState } from "./actions";
 import { DEMO_USER } from "@/lib/auth";
+import { LoginCursor } from "@/components/login-cursor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,6 +33,7 @@ export default function LoginPage() {
 
   return (
     <div className="login-animated-bg flex min-h-screen items-center justify-center px-4">
+      <LoginCursor />
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <div className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">

@@ -150,3 +150,70 @@ body {
     background-size: initial;
   }
 }
+
+/* ── Login page custom cursor animation ─────────────────────────────────── */
+
+/* Hide the native cursor on the login page when the custom one is active.
+   The class is applied to <html> by LoginCursor and removed on unmount. */
+html.login-cursor-active {
+  cursor: none;
+}
+
+/* Keep the native cursor inside form controls so usability isn't impaired. */
+html.login-cursor-active input,
+html.login-cursor-active button,
+html.login-cursor-active a,
+html.login-cursor-active label {
+  cursor: auto;
+}
+
+/* The dot that tracks pointer movement. Positioned fixed so it stays on top
+   of everything; translate() is applied via inline style in the component. */
+.login-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: oklch(0.58 0.18 16.5 / 85%);
+  pointer-events: none;
+  z-index: 9999;
+  /* Offset so the dot centre sits on the hot-spot (top-left corner). */
+  margin-top: -6px;
+  margin-left: -6px;
+  /* Smooth the dot slightly behind the real pointer for a polished feel. */
+  transition: transform 60ms linear;
+  will-change: transform;
+}
+
+/* The ring that expands on click. */
+.login-cursor-ripple {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid oklch(0.58 0.18 16.5 / 70%);
+  pointer-events: none;
+  z-index: 9998;
+  margin-top: -18px;
+  margin-left: -18px;
+  animation: login-cursor-ripple-expand 500ms ease-out forwards;
+  will-change: transform, opacity;
+}
+
+/* translate() is applied via inline style in the component; the keyframe
+   only animates scale and opacity relative to that translated origin. */
+@keyframes login-cursor-ripple-expand {
+  0%   { opacity: 1; scale: 0.5; }
+  100% { opacity: 0; scale: 2.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-cursor-dot,
+  .login-cursor-ripple {
+    display: none;
+  }
+}
