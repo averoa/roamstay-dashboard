@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Plus, Search, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 
 import type { Owner, Property } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { deleteOwnerAction } from "./actions";
 import { OwnerDialog } from "./owner-dialog";
+import { OwnerDetailDialog } from "./owner-detail-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { StatusBadge } from "@/components/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,6 +28,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -42,6 +44,7 @@ export function OwnersTable({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Owner | null>(null);
   const [deleting, setDeleting] = useState<Owner | null>(null);
+  const [detailOwner, setDetailOwner] = useState<Owner | null>(null);
 
   const propertyCount = useMemo(() => {
     const counts = new Map<string, number>();
@@ -161,6 +164,11 @@ export function OwnersTable({
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => setDetailOwner(o)}>
+                        <User />
+                        View details
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => openEdit(o)}>
                         <Pencil />
                         Edit
@@ -180,6 +188,13 @@ export function OwnersTable({
           </TableBody>
         </Table>
       </div>
+
+      <OwnerDetailDialog
+        open={Boolean(detailOwner)}
+        onOpenChange={(o) => !o && setDetailOwner(null)}
+        owner={detailOwner}
+        properties={properties}
+      />
 
       <OwnerDialog
         open={dialogOpen}
