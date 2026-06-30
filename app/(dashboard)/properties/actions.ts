@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  addBlockedDate,
   createProperty,
   deleteProperty,
+  removeBlockedDate,
   updateProperty,
 } from "@/lib/data";
 import type { PropertyStatus, PropertyType } from "@/lib/types";
@@ -50,5 +52,34 @@ export async function deletePropertyAction(id: string) {
   deleteProperty(id);
   revalidatePath("/properties");
   revalidatePath("/");
+  return { success: true };
+}
+
+export async function addBlockedDateAction(formData: FormData) {
+  const propertyId = String(formData.get("propertyId") ?? "").trim();
+  const startDate = String(formData.get("startDate") ?? "").trim();
+  const endDate = String(formData.get("endDate") ?? "").trim();
+  const reason = String(formData.get("reason") ?? "").trim();
+
+  if (!propertyId || !startDate || !endDate || !reason) {
+    return { error: "All fields are required." };
+  }
+  // Validate ISO YYYY-MM-DD format
+  const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
+  if (!isoDatePattern.test(startDate) || !isoDatePattern.test(endDate)) {
+    return { error: "Dates must be in YYYY-MM-DD format." };
+  }
+  if (endDate < startDate) {
+    return { error: "End date must be on or after start date." };
+  }
+
+  addBlockedDate({ propertyId, startDate, endDate, reason });
+  revalidatePath("/properties");
+  return { success: true };
+}
+
+export async function removeBlockedDateAction(blockedDateId: string) {
+  removeBlockedDate(blockedDateId);
+  revalidatePath("/properties");
   return { success: true };
 }

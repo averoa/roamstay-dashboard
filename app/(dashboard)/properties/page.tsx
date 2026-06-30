@@ -1,9 +1,15 @@
-import { listOwners, listProperties } from "@/lib/data";
+import { listBlockedDates, listOwners, listProperties } from "@/lib/data";
+import type { BlockedDate } from "@/lib/types";
 import { PropertiesTable } from "./properties-table";
 
 export default function PropertiesPage() {
   const properties = listProperties();
   const owners = listOwners();
+
+  const blockedDatesByProperty: Record<string, BlockedDate[]> = {};
+  for (const p of properties) {
+    blockedDatesByProperty[p.id] = listBlockedDates(p.id);
+  }
 
   return (
     <div className="space-y-6">
@@ -13,7 +19,11 @@ export default function PropertiesPage() {
           {properties.length} listings across your portfolio
         </p>
       </div>
-      <PropertiesTable properties={properties} owners={owners} />
+      <PropertiesTable
+        properties={properties}
+        owners={owners}
+        blockedDatesByProperty={blockedDatesByProperty}
+      />
     </div>
   );
 }

@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import type { Owner, Property } from "@/lib/types";
+import type { BlockedDate, Owner, Property } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { deletePropertyAction } from "./actions";
+import { BlockedDatesDialog } from "./blocked-dates-dialog";
 import { PropertyDialog } from "./property-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { StatusBadge } from "@/components/status-badge";
@@ -31,9 +32,11 @@ import {
 export function PropertiesTable({
   properties,
   owners,
+  blockedDatesByProperty,
 }: {
   properties: Property[];
   owners: Owner[];
+  blockedDatesByProperty: Record<string, BlockedDate[]>;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -102,13 +105,14 @@ export function PropertiesTable({
               <TableHead className="hidden md:table-cell">Beds / Baths</TableHead>
               <TableHead>Price</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead className="hidden lg:table-cell">Blocked dates</TableHead>
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
                   No properties found.
                 </TableCell>
               </TableRow>
@@ -142,6 +146,12 @@ export function PropertiesTable({
                 </TableCell>
                 <TableCell>
                   <StatusBadge status={p.status} />
+                </TableCell>
+                <TableCell className="hidden lg:table-cell">
+                  <BlockedDatesDialog
+                    property={p}
+                    blockedDates={blockedDatesByProperty[p.id] ?? []}
+                  />
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>
