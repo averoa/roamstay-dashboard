@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test app/login/login-background.test.mjs"
+    "test": "node --test app/login/login-background.test.mjs app/register/register.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.2",

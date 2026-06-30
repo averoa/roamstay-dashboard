@@ -150,3 +150,37 @@ body {
     background-size: initial;
   }
 }
+
+/* ── Register page sparkling click effect ───────────────────────────────── */
+
+@keyframes spark-burst {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--spark-angle)) translateY(0px);
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--spark-angle)) translateY(-28px);
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+.spark {
+  position: absolute;
+  left: var(--spark-x);
+  top: var(--spark-y);
+  pointer-events: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: oklch(0.82 0.22 55);
+  animation: spark-burst 0.6s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark {
+    animation: none;
+    display: none;
+  }
+}
