@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import Link from "next/link";
 import { Building2, Loader2 } from "lucide-react";
 
 import { login, type LoginState } from "./actions";
@@ -89,6 +90,16 @@ export default function LoginPage() {
                 Password: <span className="font-mono">{DEMO_USER.password}</span>
               </p>
             </div>
+
+            <p className="mt-6 text-center text-sm text-muted-foreground">
+              Don&apos;t have an account?{" "}
+              <Link
+                href="/register"
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                Create account
+              </Link>
+            </p>
           </CardContent>
         </Card>
       </div>
